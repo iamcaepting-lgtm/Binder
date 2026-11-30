@@ -1,0 +1,10 @@
+{
+  "display_name": "Scrivener Diary Binder",
+  "loading_order": 100,
+  "js": "index.js",
+  "css": "style.css",
+  "author": "SUCERRY",
+  "version": "1.4.0",
+  "requires": [],
+  "optional": []
+}
