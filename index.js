@@ -6,7 +6,7 @@ const key='scrivener-binder-recent-v1';
 let recent=[]; try{recent=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(recent))recent=[];}catch{}
 let renderPending=false;let busy=false; const expanded=new Set(), cache=new Map();
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text)n.textContent=text;return n;};
-const panel=el('aside','sc-binder'), toggle=el('button','sc-toggle','▤ Binder'), search=el('input','sc-search'), list=el('div','sc-list sc-diary-results'), status=el('div','sc-status');
+const panel=el('div','sc-binder'), toggle=el('button','sc-toggle','▤ Binder'), search=el('input','sc-search'), list=el('div','sc-list sc-diary-results'), status=el('div','sc-status');
 search.placeholder='캐릭터·채팅·폴더 검색…'; toggle.type='button';
 const header=el('div','sc-head','BINDER');const close=el('button','','×');close.type='button';close.dataset.diaryIcon='close';close.title='바인더 닫기';close.setAttribute('aria-label','바인더 닫기');header.append(close);panel.append(header,search,list,status);document.body.append(panel,toggle);
 // Device identity is independent of viewport size and browser zoom.
@@ -14,7 +14,7 @@ const mobileDevice = /Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navig
     || navigator.userAgentData?.mobile === true
     || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 let shown = !mobileDevice && localStorage.getItem('sc-visible') !== 'false';
-function visibility(){panel.hidden=!shown;toggle.hidden=mobileDevice||shown;if(!shown)document.querySelector('.sc-side')?.setAttribute('hidden','');document.body.classList.toggle('sc-binder-open',shown);toggle.setAttribute('aria-expanded',String(shown));if(shown)render();}
+function visibility(){panel.hidden=!shown;panel.style.setProperty('display',shown?'flex':'none','important');toggle.hidden=mobileDevice||shown;if(!shown)document.querySelector('.sc-side')?.setAttribute('hidden','');document.body.classList.toggle('sc-binder-open',shown);toggle.setAttribute('aria-expanded',String(shown));if(shown)render();}
 toggle.onclick=()=>{if(mobileDevice)return;shown=!shown;localStorage.setItem('sc-visible',String(shown));visibility();};
 close.onclick=()=>{shown=false;localStorage.setItem('sc-visible','false');visibility();};
 if(mobileDevice)document.body.classList.add('sc-binder-mobile-off');
@@ -31,7 +31,7 @@ function save(){try{localStorage.setItem(store,JSON.stringify(prefs)); const {wi
 const ref=(a,f)=>JSON.stringify([a,f??null]);
 function star(a,f){const k=ref(a,f);prefs.stars=prefs.stars.includes(k)?prefs.stars.filter(x=>x!==k):[...prefs.stars,k];save();render();}
 const palette=['#a5afbd','#b8a5d5','#dba8ba','#a3b79d','#9fbcd7','#d9c49d','#d3a88e','#a4c7c2'];
-const side=el('aside','sc-side');side.hidden=true;document.body.append(side);
+const side=el('div','sc-side');side.hidden=true;document.body.append(side);
 function sideOpen(title){side.replaceChildren();side.hidden=false;side.append(el('h4','',title),button('닫기',()=>side.hidden=true,'sc-action'));return side;}
 function field(label,value,change,type='text'){const w=el('label','sc-field',label),i=el('input');i.type=type;i.value=value;i.onchange=()=>change(i.value);w.append(i);return w;}
 function addFolder(n){n=n.trim();if(n&&!prefs.folders.includes(n)){prefs.folders.push(n);save();render();}}

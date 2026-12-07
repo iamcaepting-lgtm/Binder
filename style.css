@@ -99,3 +99,10 @@ body.sc-binder-mobile-off :is(.sc-binder,.sc-toggle,.sc-side,.sc-dialog){display
  body.sc-binder-open.sc-tools-ready .sc-binder .sc-tools{display:none!important;}
  body.sc-binder-open .sc-side:not([hidden]){left:var(--diary-binder,min(260px,55vw))!important;width:min(290px,45vw)!important;top:42px!important;}
 }
+
+/* v1.4.3: isolate binder from native aside/drawer responsive rules. */
+body.sc-binder-open > div.sc-binder:not([hidden]){display:flex!important;visibility:visible!important;opacity:1!important;position:fixed!important;left:0!important;right:auto!important;bottom:0!important;transform:none!important;translate:none!important;clip-path:none!important;content-visibility:visible!important;z-index:3000!important;pointer-events:auto!important;}
+body.sc-binder-open > div.sc-binder:not([hidden]) > .sc-head,body.sc-binder-open > div.sc-binder:not([hidden]) > .sc-search,body.sc-binder-open > div.sc-binder:not([hidden]) > .sc-diary-results,body.sc-binder-open > div.sc-binder:not([hidden]) > .sc-footer{visibility:visible!important;opacity:1!important;}
+body.sc-binder-open > div.sc-binder:not([hidden]) > .sc-head{display:flex!important;}
+body.sc-binder-open > div.sc-binder:not([hidden]) > .sc-search{display:block!important;}
+@media(min-width:720px){body.sc-binder-open.sc-tools-ready > div.sc-binder:not([hidden]) > .sc-tools{display:grid!important;visibility:visible!important;opacity:1!important;}}
