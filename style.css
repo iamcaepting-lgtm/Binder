@@ -91,3 +91,11 @@ body .sc-binder[data-animals=false] .sc-tools button:is([data-diary-icon=cat],[d
 body .sc-binder[data-animals=false] .sc-tools button:is([data-diary-icon=cat],[data-diary-icon=profile]) svg{display:none!important;}
 body .sc-binder[data-animals=false] .sc-tools button:is([data-diary-icon=cat],[data-diary-icon=profile])>i{display:block!important;font-size:var(--sc-ui-icon)!important;}
 .sc-side .sc-field input[type=range],.sc-side .sc-field select{width:100%;}
+/* v1.4.2: viewport changes never control visibility. */
+body .sc-binder[hidden],body .sc-toggle[hidden],body .sc-side[hidden]{display:none!important;}
+body.sc-binder-mobile-off :is(.sc-binder,.sc-toggle,.sc-side,.sc-dialog){display:none!important;}
+@media(max-width:719px){
+ body.sc-binder-open .sc-binder:not([hidden]){display:flex!important;visibility:visible!important;opacity:1!important;transform:none!important;left:0!important;top:42px!important;bottom:0!important;width:var(--diary-binder, min(260px,55vw))!important;max-height:calc(100dvh - 42px)!important;z-index:3000!important;}
+ body.sc-binder-open.sc-tools-ready .sc-binder .sc-tools{display:none!important;}
+ body.sc-binder-open .sc-side:not([hidden]){left:var(--diary-binder,min(260px,55vw))!important;width:min(290px,45vw)!important;top:42px!important;}
+}
