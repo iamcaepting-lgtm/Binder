@@ -109,3 +109,20 @@ body.sc-binder-desktop .sc-binder > .sc-diary-results{flex:1 1 0!important;min-h
 body.sc-binder-desktop .sc-binder .sc-entry{content-visibility:auto;contain-intrinsic-size:auto var(--sc-ui-height,26px);}
 body.sc-binder-desktop .sc-binder *,body.sc-binder-desktop .sc-side *{animation:none!important;transition:none!important;}
 body.sc-binder-desktop .sc-toggle:not([hidden]){display:block!important;visibility:visible!important;}
+
+/* 1.5.1 */
+body.sc-binder-desktop{--diary-binder:min(var(--sc-binder-preferred,260px),max(170px,45vw))!important}
+body.sc-binder-desktop.sc-binder-open > div.sc-binder:not([hidden]){
+ box-sizing:border-box!important; flex-direction:column!important;
+ height:auto!important; min-width:170px!important; transition:none!important;
+ overflow-y:auto!important; overscroll-behavior:contain;
+}
+body.sc-binder-desktop.sc-binder-open .sc-binder > .sc-diary-results{
+ min-height:100px!important;display:block!important;contain:layout paint;
+}
+body.sc-binder-desktop .sc-binder .sc-grip{position:fixed!important;left:calc(var(--diary-binder) - 6px)!important;right:auto!important}
+body .sc-width-guide{position:fixed!important;inset:0 auto 0 0;width:2px;background:#ab7f9f;pointer-events:none;transition:none!important;z-index:3200}
+@media(max-height:400px){
+ body.sc-binder-desktop.sc-binder-open.sc-tools-ready .sc-tools{max-height:22dvh!important;overflow:auto!important}
+ body.sc-binder-desktop .sc-binder .sc-footer{display:none!important}
+}
