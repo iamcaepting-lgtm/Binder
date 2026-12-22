@@ -17,7 +17,7 @@ search.placeholder='캐릭터·채팅·폴더 검색…';
 const header=el('div','sc-head','BINDER');
 panel.append(header,search,list,status);
 const host=el('sucerry-diary-dock');
-host.dataset.version='1.5.2';
+host.dataset.version='1.5.4';
 host.style.cssText='position:fixed!important;inset:0 auto auto 0!important;width:var(--diary-binder,260px)!important;height:100dvh!important;display:block!important;visibility:visible!important;opacity:1!important;transform:none!important;pointer-events:none!important;overflow:visible!important;z-index:4100!important;transition:none!important;animation:none!important;';
 const shadow=host.attachShadow({mode:'open'});
 const shell=el('div','sc-shell sc-binder-desktop sc-binder-open');
@@ -135,7 +135,7 @@ const labels=['프리셋','API','형식','로어북','설정','배경','확장',
 const native=[...document.querySelectorAll('#top-settings-holder > .drawer > .drawer-toggle')];
 if(native.length===9){native.forEach((target,i)=>{const b=el('button','sc-tool');b.type='button';b.dataset.diaryIcon=['book','zap','feather','heartbook','flower','images','puzzle','cat','profile'][i];b.title=labels[i];b.setAttribute('aria-label',labels[i]);const icon=target.querySelector('.drawer-icon');const glyph=el('i', [...(icon?.classList||[])].filter(c=>c.startsWith('fa-')).join(' '));glyph.setAttribute('aria-hidden','true');b.append(glyph);if(i===8){b.insertAdjacentHTML("beforeend","<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 64 64\"><path d=\"M19 28C8 13 17-2 25 6Q32 12 32 25C31 12 39 0 46 6Q55 14 45 29C54 34 57 46 50 53Q43 60 31 59C12 59 5 46 14 34Q16 30 19 28Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"/><g fill=\"#e8b3c4\"><ellipse cx=\"23\" cy=\"17\" rx=\"4\" ry=\"8\"/><ellipse cx=\"42\" cy=\"17\" rx=\"4\" ry=\"8\"/><circle cx=\"19\" cy=\"46\" r=\"3\"/><circle cx=\"45\" cy=\"46\" r=\"3\"/></g><g fill=\"currentColor\"><ellipse cx=\"25\" cy=\"39\" rx=\"2.5\" ry=\"3\"/><ellipse cx=\"39\" cy=\"39\" rx=\"2.5\" ry=\"3\"/></g><path d=\"M29 44Q32 46 35 44Q35 52 31 49Q29 48 29 44ZM7 36l9 4M6 45l9-1m42-8-9 4m10 5-9-1\" stroke=\"currentColor\" stroke-width=\"2.5\" fill=\"none\" stroke-linecap=\"round\"/></svg>");}for(const type of ['mousedown','touchstart']) b.addEventListener(type,e=>e.stopPropagation());b.addEventListener('click',async e=>{e.preventDefault();e.stopPropagation();if(tools.dataset.busy==='1')return;tools.dataset.busy='1';try{await doNavbarIconClick.call(target);}catch(err){console.error('Scrivener Binder menu:',err);}finally{delete tools.dataset.busy;}});tools.append(b);});header.after(tools);shell.classList.add('sc-tools-ready');document.body.classList.add('sc-tools-ready');}
 
-const footer=el('div','sc-footer','Scrivener Diary · 1.5.2');panel.append(footer);
+const footer=el('div','sc-footer','Scrivener Diary · 1.5.4');panel.append(footer);
 
 let frame=0;
 function syncDock(){
@@ -149,5 +149,38 @@ function scheduleDock(){if(!frame)frame=requestAnimationFrame(syncDock);}
 window.addEventListener('resize',scheduleDock,{passive:true});
 window.addEventListener('pageshow',scheduleDock);
 new MutationObserver(()=>{if(!host.isConnected)scheduleDock()}).observe(document.body,{childList:true});
+// Measure the visible edge in viewport coordinates, including theme zoom.
+function fitBinderDrawers(){
+    const edge = panel.getBoundingClientRect().right;
+    if(edge<=0)return;
+    for(const box of document.querySelectorAll('.drawer-content:has(#settings_preset_openai), #left-nav-panel, #floatingPrompt, .draggable:has(#extension_floating_prompt)')){
+        if(box.parentElement.closest('#floatingPrompt, #left-nav-panel'))continue;
+        const rect=box.getBoundingClientRect();
+        if(!box.offsetWidth || !rect.width)continue;
+        const scale=rect.width/box.offsetWidth;
+        const gap=edge+3-rect.left;
+        const left=parseFloat(getComputedStyle(box).left);
+        if(Number.isFinite(left)&&Math.abs(gap)>1){
+            box.style.setProperty('--sc-panel-left', (left+gap/scale)+'px');
+        }
+        const limit=Math.max(1,Math.floor((document.documentElement.clientWidth-edge-6)/scale));
+        if(box.style.getPropertyValue('--sc-panel-limit')!==limit+'px')
+            box.style.setProperty('--sc-panel-limit',limit+'px');
+    }
+}
+let fitFrame=0;
+function requestFit(){
+    if(!fitFrame)fitFrame=requestAnimationFrame(()=>{fitFrame=0;fitBinderDrawers()});
+}
+const dockObserver=new ResizeObserver(requestFit);
+dockObserver.observe(panel);
+function watchDrawers(){
+    document.querySelectorAll('#left-nav-panel,#floatingPrompt,.drawer-content:has(#settings_preset_openai),.draggable:has(#extension_floating_prompt)').forEach(x=>dockObserver.observe(x));
+    requestFit();
+}
+watchDrawers();
+new MutationObserver(watchDrawers).observe(document.body,{childList:true});
+window.addEventListener('resize',requestFit,{passive:true});
+document.addEventListener('pointerup',requestFit,{passive:true});
 record();render();refreshNative();
 }

@@ -11,3 +11,19 @@ body .sc-width-guide{position:fixed!important;inset:0 auto 0 0;width:2px;backgro
 body.sc-binder-desktop.sc-binder-open.sc-tools-ready #top-settings-holder{width:100%!important;max-width:none!important;margin:0!important}
 body.sc-binder-desktop.sc-binder-open.sc-tools-ready #top-settings-holder .drawer-content:not(.fillLeft):not(.fillRight){min-width:0!important;box-sizing:border-box!important}
 body.sc-binder-desktop .sc-width-guide{z-index:4110!important}
+
+/* Keep both native panels alongside the desktop dock. */
+html body.sc-binder-desktop.sc-binder-open.sc-tools-ready :is(#left-nav-panel,#floatingPrompt,.drawer-content:has(#settings_preset_openai),.draggable:has(#extension_floating_prompt)){
+    position:fixed!important;
+    left:var(--sc-panel-left,calc(var(--diary-binder) + 3px))!important;
+    right:auto!important;
+    margin-inline:0!important;
+    translate:none!important;
+    box-sizing:border-box!important;
+    min-width:0!important;
+    max-width:var(--sc-panel-limit,calc(100dvw - var(--diary-binder) - 6px))!important;
+    overflow-x:auto!important;
+}
+html body.sc-binder-desktop.sc-binder-open.sc-tools-ready :is(#left-nav-panel,.drawer-content:has(#settings_preset_openai)){
+    width:min(650px,var(--sc-panel-limit,calc(100dvw - var(--diary-binder) - 6px)))!important;
+}
